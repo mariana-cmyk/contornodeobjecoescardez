@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SDR Playbook - Cardez Veículos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #ffffff;
+        }
+
+        .objection-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .objection-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 25px -5px rgba(249, 115, 22, 0.2);
+        }
+
+        .category-pill {
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .category-pill.active {
+            background-color: #ea580c; /* orange-600 */
+            color: white;
+            border-color: #ea580c;
+        }
+
+        .highlight {
+            background-color: #ffedd5; /* orange-100 */
+            font-weight: 600;
+            color: #9a3412; /* orange-900 */
+        }
+
+        .sdr-badge {
+            background: linear-gradient(90deg, #ea580c 0%, #fb923c 100%);
+            color: white;
+        }
+        
+        .header-bg {
+            background-color: #ea580c;
+        }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <!-- Header -->
+    <header class="header-bg text-white py-10 px-4 shadow-xl relative overflow-hidden">
+        <div class="absolute right-0 top-0 opacity-10 text-9xl -mr-10 -mt-10 transform rotate-12">
+            <i class="fa-solid fa-car-side"></i>
+        </div>
+        <div class="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center relative z-10">
+            <div class="text-center md:text-left mb-6 md:mb-0">
+                <h1 class="text-4xl font-black tracking-tighter uppercase">CARDEZ <span class="text-white font-light italic">VEÍCULOS</span></h1>
+                <div class="flex items-center justify-center md:justify-start mt-2">
+                    <span class="sdr-badge text-[10px] px-2 py-1 rounded font-bold tracking-widest uppercase mr-2 border border-orange-400">SDR PLAYBOOK</span>
+                    <p class="text-orange-100 uppercase tracking-widest text-xs font-semibold">Inteligência Automotiva e Performance</p>
+                </div>
+            </div>
+            <div class="relative w-full md:w-96">
+                <input type="text" id="searchInput" placeholder="Buscar barreira (ex: parcelas, visita)..." 
+                       class="w-full py-4 px-12 rounded-xl text-gray-900 focus:outline-none focus:ring-4 focus:ring-orange-300 shadow-2xl border-none">
+                <i class="fa-solid fa-magnifying-glass absolute left-4 top-5 text-orange-600"></i>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto p-4 md:p-8">
+        
+        <!-- Categorias SDR -->
+        <div class="flex flex-wrap gap-2 mb-10 justify-center">
+            <span class="category-pill active bg-white border border-gray-200 px-5 py-2.5 rounded-xl text-sm font-bold shadow-sm hover:bg-orange-50" onclick="filterCategory('all')">Todas</span>
+            <span class="category-pill bg-white border border-gray-200 px-5 py-2.5 rounded-xl text-sm font-bold shadow-sm hover:bg-orange-50" onclick="filterCategory('contato')">Início de Contato</span>
+            <span class="category-pill bg-white border border-gray-200 px-5 py-2.5 rounded-xl text-sm font-bold shadow-sm hover:bg-orange-50" onclick="filterCategory('financeiro')">Crédito e Valor</span>
+            <span class="category-pill bg-white border border-gray-200 px-5 py-2.5 rounded-xl text-sm font-bold shadow-sm hover:bg-orange-50" onclick="filterCategory('agendamento')">Agendamento</span>
+            <span class="category-pill bg-white border border-gray-200 px-5 py-2.5 rounded-xl text-sm font-bold shadow-sm hover:bg-orange-50" onclick="filterCategory('veiculo')">O Veículo</span>
+            <span class="category-pill bg-white border border-gray-200 px-5 py-2.5 rounded-xl text-sm font-bold shadow-sm hover:bg-orange-50" onclick="filterCategory('troca')">Troca/Usado</span>
+        </div>
+
+        <!-- Grid de Objeções -->
+        <div id="objectionsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Inserido via JS -->
+        </div>
+
+        <div id="noResults" class="hidden text-center py-20">
+            <i class="fa-solid fa-car text-6xl text-orange-100 mb-4 animate-pulse"></i>
+            <p class="text-xl text-gray-400 font-medium">Nenhuma barreira encontrada. O caminho está livre!</p>
+        </div>
+    </main>
+
+    <footer class="bg-white border-t-2 border-orange-100 mt-20 py-12 text-center">
+        <div class="max-w-6xl mx-auto px-4">
+            <h2 class="text-orange-600 font-black mb-2 text-2xl tracking-tighter uppercase italic">CARDEZ VEÍCULOS</h2>
+            <p class="text-gray-500 text-sm font-medium">Qualidade, transparência e agilidade no atendimento.</p>
+            <div class="mt-6 flex justify-center space-x-6 text-orange-500 text-xl">
+                <i class="fa-solid fa-gauge-high"></i>
+                <i class="fa-solid fa-medal"></i>
+                <i class="fa-solid fa-bolt"></i>
+            </div>
+            <p class="mt-8 text-[10px] text-gray-400 uppercase tracking-widest">Material de Treinamento Interno - SDR</p>
+        </div>
+    </footer>
+
+    <script>
+        const objections = [
+            // CATEGORIA: INÍCIO DE CONTATO
+            { cat: 'contato', obj: "Pode me mandar o preço final pelo WhatsApp?", res: "Com certeza! O valor anunciado é X, mas na Cardez Veículos trabalhamos com condições personalizadas para cada perfil. Para eu te passar o melhor cenário agora, você pretende financiar ou tem um veículo na troca?" },
+            { cat: 'contato', obj: "Só estou dando uma olhadinha por enquanto.", res: "Sem problemas! O primeiro passo é a pesquisa. Qual estilo de veículo você mais precisa hoje: um econômico para o dia a dia ou algo mais robusto? Na Cardez Veículos temos as melhores oportunidades de estoque." },
+            { cat: 'contato', obj: "Estou ocupado agora, me chama outra hora.", res: "Entendo perfeitamente! Vou te deixar um vídeo rápido do veículo aqui. Assim que puder dar uma olhada, me avisa e eu te mostro como garantimos a melhor taxa do mercado na sua ficha." },
+            { cat: 'contato', obj: "Vi o anúncio, mas o ano não me atende.", res: "O ano é importante, mas o estado de conservação desse carro na Cardez está impecável. Ele passou por nossa conferência técnica rigorosa. Quer que eu te mande o vídeo dele detalhado?" },
+            { cat: 'contato', obj: "Manda a lista de todos os carros da loja.", res: "Nosso estoque gira muito rápido! Para eu ser assertivo, me diz qual sua faixa de preço que eu te mando as 3 maiores oportunidades que temos agora." },
+            { cat: 'contato', obj: "Quero falar com o vendedor agora.", res: "Eu sou o consultor de pré-vendas responsável por agilizar seu atendimento! Meu papel é deixar toda a parte de crédito e documentação adiantada para quando você chegar aqui, o vendedor já estar com sua chave separada." },
+
+            // CATEGORIA: FINANCEIRO
+            { cat: 'financeiro', obj: "Quanto fica a parcela sem entrada?", res: "Na Cardez Veículos temos parcerias que permitem planos sem entrada sim, dependendo da análise do seu CPF. Quer que eu faça uma pré-análise rápida agora para vermos o que o banco libera?" },
+            { cat: 'financeiro', obj: "Achei o juro alto demais.", res: "As taxas seguem o mercado nacional, mas um pequeno ajuste na entrada pode fazer o juro cair drasticamente. Qual valor de entrada você teria disponível hoje para eu tentar baixar essa taxa com o gerente?" },
+            { cat: 'financeiro', obj: "Meu score é baixo, não aprova.", res: "Não desista! Temos bancos parceiros da Cardez que são especialistas em ajudar quem tem score em recuperação. Vamos rodar sua ficha aqui para ver o melhor caminho disponível?" },
+            { cat: 'financeiro', obj: "O banco negou meu crédito em outra loja.", res: "Muitas vezes a outra loja não sabe trabalhar o perfil certo no banco certo. Aqui temos um volume alto de aprovação e know-how. Vamos tentar uma estratégia diferente?" },
+            { cat: 'financeiro', obj: "Vocês parcelam no boleto?", res: "Trabalhamos com financiamento bancário e cartão de crédito em até 21x. O boleto direto é raro no mercado, mas no cartão conseguimos condições excelentes e imediatas. Vamos conferir?" },
+            { cat: 'financeiro', obj: "Vou falar com meu banco primeiro.", res: "Os bancos de varejo demoram. Eu te dou a resposta em 15 minutos com taxas de especialista. Vamos comparar os dois cenários agora para você ver onde economiza mais?" },
+
+            // CATEGORIA: AGENDAMENTO
+            { cat: 'agendamento', obj: "Moro muito longe da loja.", res: "Atendemos clientes em todo o país! Fazemos a perícia por vídeo e a aprovação digital. Você só vem para buscar o carro ou combinamos a entrega segura na sua porta. Vamos iniciar o processo?" },
+            { cat: 'agendamento', obj: "Não tenho tempo essa semana.", res: "Que tal uma chamada de vídeo rápida de 3 minutos agora? Eu te mostro a transparência do veículo e se você gostar, já deixamos a reserva garantida para o seu melhor horário." },
+            { cat: 'agendamento', obj: "Vou tentar passar aí no sábado.", res: "Sábado os carros saem muito rápido! Se você me passar os dados para a pré-análise hoje, eu já deixo o crédito aprovado para você só vir dirigir e levar. O que acha?" },
+            { cat: 'agendamento', obj: "Tenho medo de ir e o carro já estar vendido.", res: "Para sua segurança, fazemos a pré-aprovação agora. Com o crédito aprovado, eu consigo segurar o carro para você com exclusividade por 24h. Topa?" },
+            { cat: 'agendamento', obj: "Preciso falar com minha família primeiro.", res: "Claro! Quer que eu te mande fotos e vídeos específicos para você mostrar para eles agora? Assim todos já veem o padrão de qualidade da Cardez Veículos." },
+
+            // CATEGORIA: VEÍCULO
+            { cat: 'veiculo', obj: "O carro tem muita quilometragem.", res: "Focamos na saúde mecânica e procedência. Este veículo tem um histórico de manutenção muito transparente. Vamos conferir o laudo cautelar dele?" },
+            { cat: 'veiculo', obj: "Não gostei dessa cor.", res: "A cor é importante, mas o estado desse veículo e o preço compensam muito. Pessoalmente ele é muito mais bonito e tem uma aceitação de revenda ótima. Vamos ver o vídeo?" },
+            { cat: 'veiculo', obj: "É de leilão ou sinistro?", res: "Não trabalhamos com leilão! Na Cardez Veículos a procedência é prioridade absoluta. Todos possuem laudo cautelar 100% aprovado. Posso te enviar o documento agora." },
+            { cat: 'veiculo', obj: "Qual a garantia que vocês oferecem?", res: "Oferecemos garantia total de motor e câmbio por 90 dias, focada na transparência e segurança que só a Cardez Veículos entrega." },
+
+            // CATEGORIA: TROCA
+            { cat: 'troca', obj: "Vocês pagam pouco no meu usado.", res: "Avaliamos conforme o mercado real, considerando que a Cardez assume a revisão e a garantia para o próximo dono. Qual seu veículo atual para eu tentar o melhor bônus na troca?" },
+            { cat: 'troca', obj: "Vou vender no particular antes.", res: "No particular você demora meses. Aqui na Cardez Veículos, sua troca entra na hora e você já sai de carro novo hoje, com total segurança jurídica." },
+            { cat: 'troca', obj: "Meu carro tem dívida, aceita?", res: "Aceitamos perfeitamente! Quitamos o débito e a diferença entra como entrada no seu novo Cardez. Fazemos tudo de forma rápida e segura para você." },
+
+            // NOVAS E ADICIONAIS
+            { cat: 'financeiro', obj: "Posso usar meu FGTS?", res: "Sim! Existem modalidades que permitem. Vamos verificar seu saldo para turbinarmos sua entrada aqui na loja?" },
+            { cat: 'agendamento', obj: "Onde vocês estão exatamente?", res: "Estamos localizados em um ponto de fácil acesso! Qual horário fica melhor para eu deixar o carro separado para seu teste drive?" },
+            { cat: 'veiculo', obj: "O pneu parece gasto.", res: "Entregamos o carro revisado, mas se fecharmos hoje eu tento uma condição especial com meu gerente para você já sair com pneus novos. O que acha?" },
+            { cat: 'contato', obj: "Vi um anúncio de particular mais barato.", res: "Particular não dá garantia nem nota fiscal. Na Cardez Veículos você tem o suporte de uma estrutura física e segurança documental. Vale o risco?" },
+            { cat: 'financeiro', obj: "Quanto fica a parcela em 60x?", res: "Conseguimos fazer, mas o plano de 48x na Cardez Veículos tem uma economia de juros fantástica. Vamos comparar os dois?" },
+            { cat: 'veiculo', obj: "O carro tem manual e chave reserva?", res: "Prezamos pela procedência! A grande maioria do nosso estoque acompanha manual e chave cópia. Quer que eu confirme o kit desse modelo agora?" },
+            { cat: 'contato', obj: "Vocês compram meu carro à vista?", res: "Compramos sim! Temos um setor de avaliação focado em compra imediata com pagamento rápido. Quer agendar uma avaliação?" },
+            { cat: 'agendamento', obj: "Posso levar no meu mecânico?", res: "Com certeza! Transparência é a marca da Cardez Veículos. Pode trazer seu mecânico ou levamos o carro até ele se for na região. O que prefere?" },
+            { cat: 'financeiro', obj: "Sou autônomo, consigo financiar?", res: "Sim! Atendemos muitos autônomos. Com movimentação bancária e um bom histórico, aprovamos rápido por aqui. Vamos tentar?" },
+            { cat: 'veiculo', obj: "O carro é muito grande para mim.", res: "Ele tem excelente visibilidade e tecnologia de manobra. Quer vir sentar no banco e ver como a visão dele é limpa? Você vai se surpreender." },
+            { cat: 'financeiro', obj: "Posso pagar a entrada no cartão?", res: "Pode sim! Parcelamos em até 21x no cartão para facilitar sua vida e não pesar no orçamento. Vamos simular os valores?" },
+            { cat: 'contato', obj: "Trabalham com carros 0km?", res: "Nosso foco são os seminovos premium, mas conseguimos buscar 0km com faturamento direto e condições exclusivas. Qual modelo você quer?" },
+            { cat: 'agendamento', obj: "O atendimento é por ordem de chegada?", res: "Sim, mas se você agendar comigo, eu garanto que o carro já estará limpo e posicionado para seu teste. Que horas te espero?" },
+            { cat: 'veiculo', obj: "Queria que o carro tivesse couro.", res: "Temos parcerias que instalam couro legítimo com preço de custo para nossos clientes. Podemos incluir no seu pacote!" },
+            { cat: 'contato', obj: "Fazem troca com troco?", res: "Fazemos! Você entrega seu carro, pega um Cardez de menor valor e sai com dinheiro no bolso. De quanto você está precisando?" },
+            { cat: 'financeiro', obj: "Vou esperar o IPVA pagar para comprar.", res: "Não espere! Comprando agora na Cardez Veículos, negociamos o IPVA proporcional para você não ter esse peso agora. Vamos garantir?" },
+            { cat: 'veiculo', obj: "Senti um cheiro forte no interior.", res: "Faremos uma higienização completa e oxisanitização antes da entrega para você curtir seu carro novo com conforto total." },
+            { cat: 'agendamento', obj: "Vocês abrem no feriado?", res: "Geralmente sim, em horário de plantão especial. Me confirma o dia que você quer vir que eu consulto nossa escala e te aviso agora." },
+            { cat: 'contato', obj: "Qual a média de quilometragem do estoque?", res: "Selecionamos veículos com histórico comprovado e média compatível com o ano. O importante na Cardez é a saúde mecânica." },
+            { cat: 'financeiro', obj: "O seguro é muito caro para meu perfil.", res: "Temos corretores parceiros que conseguem condições exclusivas para clientes Cardez. Quer que eu peça uma cotação rápida?" },
+            { cat: 'veiculo', obj: "Não tem multimídia?", res: "Podemos instalar uma central de última geração para você e já entregar o carro pronto. O que acha dessa facilidade?" },
+            { cat: 'contato', obj: "Aceita carta de crédito?", res: "Aceitamos todos os consórcios! Só precisamos alinhar com sua administradora para agilizar o faturamento. Qual seu consórcio?" },
+            { cat: 'agendamento', obj: "Me manda a localização.", res: "Mando agora! Além disso, vou te mandar o contato do consultor que vai te receber. Te vejo em 30 minutos?" },
+            { cat: 'veiculo', obj: "Dizem que esse motor é problemático.", res: "Essa fama ficou no passado. O modelo que temos aqui é revisado, robusto e aprovado em nossa perícia. A Cardez garante!" },
+            { cat: 'financeiro', obj: "Quero pagar metade no pix e metade no cartão.", res: "Plano excelente! No pix você agiliza a entrega e no cartão mantém seu fôlego financeiro. Vamos fechar os valores?" }
+        ];
+
+        const grid = document.getElementById('objectionsGrid');
+        const searchInput = document.getElementById('searchInput');
+        const noResults = document.getElementById('noResults');
+        const pills = document.querySelectorAll('.category-pill');
+
+        let currentCategory = 'all';
+
+        function renderObjections(filter = '') {
+            grid.innerHTML = '';
+            let count = 0;
+            const searchTerm = filter.toLowerCase();
+
+            objections.forEach(item => {
+                const matchesSearch = item.obj.toLowerCase().includes(searchTerm) || item.res.toLowerCase().includes(searchTerm);
+                const matchesCategory = currentCategory === 'all' || item.cat === currentCategory;
+
+                if (matchesSearch && matchesCategory) {
+                    count++;
+                    const card = document.createElement('div');
+                    card.className = 'objection-card bg-white p-6 rounded-2xl border border-gray-100 shadow-sm flex flex-col h-full';
+                    
+                    // Highlighting logic
+                    let displayObj = item.obj;
+                    let displayRes = item.res;
+                    if(searchTerm && searchTerm.length > 2) {
+                        const reg = new RegExp(`(${searchTerm})`, 'gi');
+                        displayObj = item.obj.replace(reg, '<span class="highlight">$1</span>');
+                        displayRes = item.res.replace(reg, '<span class="highlight">$1</span>');
+                    }
+
+                    card.innerHTML = `
+                        <div class="mb-4 flex justify-between items-center">
+                            <span class="text-[10px] font-black uppercase tracking-widest text-orange-600 bg-orange-50 px-3 py-1.5 rounded-lg italic border border-orange-100">${item.cat}</span>
+                            <i class="fa-solid fa-bolt-lightning text-orange-400 text-xs"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-gray-900 mb-4 flex items-start leading-tight">
+                            <span class="bg-orange-600 text-white rounded-lg w-7 h-7 flex items-center justify-center text-xs mr-3 mt-0.5 flex-shrink-0 shadow-md">CV!</span>
+                            "${displayObj}"
+                        </h3>
+                        <div class="bg-orange-50/20 p-5 rounded-xl border border-orange-100 flex-grow">
+                            <p class="text-gray-700 leading-relaxed text-sm">
+                                <span class="font-black text-orange-600 block mb-2 text-[10px] uppercase tracking-tighter flex items-center">
+                                    <i class="fa-solid fa-headset mr-1"></i> Script SDR Cardez:
+                                </span>
+                                ${displayRes}
+                            </p>
+                        </div>
+                    `;
+                    grid.appendChild(card);
+                }
+            });
+
+            noResults.classList.toggle('hidden', count > 0);
+        }
+
+        function filterCategory(cat) {
+            currentCategory = cat;
+            pills.forEach(p => {
+                p.classList.remove('active');
+                if(p.getAttribute('onclick').includes(`'${cat}'`)) {
+                    p.classList.add('active');
+                }
+            });
+            renderObjections(searchInput.value);
+        }
+
+        searchInput.addEventListener('input', (e) => {
+            renderObjections(e.target.value);
+        });
+
+        // Init
+        renderObjections();
+
+    </script>
+</body>
+</html>
